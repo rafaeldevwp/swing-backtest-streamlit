@@ -22,6 +22,31 @@ streamlit run app.py
 Depois, abra o endereço mostrado no terminal (normalmente
 `http://localhost:8501`).
 
+## Relatório no GitHub Actions + Pages (sem servidor)
+
+O GitHub Pages só serve site estático e o GitHub não roda servidor Streamlit.
+Para rodar **dentro do GitHub**, o workflow
+`.github/workflows/backtest-report.yml` executa `generate_report.py` nos
+servidores do GitHub Actions (manual, em **Actions → Backtest report →
+Run workflow**, e automático em dias úteis às 19:30 de Brasília), gera
+`docs/index.html` + `docs/results.csv` com a mesma lógica do `app.py`
+(10 papéis padrão B3 + global, 5 anos, 7 estratégias) e commita o resultado
+se mudou.
+
+Para publicar: **Settings → Pages → Deploy from a branch → `main` → `/docs`**.
+O relatório fica em `https://<usuario>.github.io/swing-backtest-streamlit/`,
+com mapa de calor, campeã por papel, curvas de capital, tabela completa de
+métricas e alerta de amostra pequena (< 15 trades). Não é o app interativo —
+é o relatório regenerado a cada execução; para explorar parâmetros, rode o
+Streamlit localmente ou conecte o repositório ao Streamlit Community Cloud.
+
+Gerar o mesmo relatório localmente:
+
+```bash
+python generate_report.py            # baixa dados reais e escreve em docs/
+python generate_report.py --synthetic  # sem rede, só para testar o HTML
+```
+
 ## O que dá para configurar
 
 - **Tickers editáveis**: B3 com `.SA` (ex.: `PETR4.SA`, `VALE3.SA`) e globais
@@ -99,8 +124,12 @@ seleção da campeã por papel.
 ```text
 swing-backtest-streamlit/
 ├── app.py              # UI Streamlit + indicadores + estratégias + motor + métricas
+├── generate_report.py  # relatório estático (GitHub Actions → docs/)
+├── docs/               # index.html + results.csv publicados no GitHub Pages
+├── .github/workflows/backtest-report.yml
 ├── requirements.txt
 ├── README.md
 └── tests/
-    └── test_app.py
+    ├── test_app.py
+    └── test_generate_report.py
 ```
